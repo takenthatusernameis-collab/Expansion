@@ -87,7 +87,7 @@ This requirement is load-bearing. The objective is to exhaust the verifiable fre
 - Include historically listed but now inactive/delisted contracts where free archives permit. Never drop a failure merely because it disappeared from the current active-symbol list.
 - An instrument can enter only from its actual available/listing date and must stop earning contract returns after its valid trading life ends. Do not synthesize pre-listing returns or substitute spot returns for perpetual returns.
 - Report per-date market-cap, price, funding, and common-panel coverage by rank band.
-- Preserve the factory’s registered USD 60.3 million reference ceiling and the CapMrktEstUSD / CapMrktCurUSD definitions exactly for the registered screen and its named robustness variant. Establish from the authoritative plan whether that ceiling is a universe boundary or a size label. If documentation conflicts, record the issue and resolve it in an outcome-blind preregistration addendum. The expanded all-rank arm must be separately labeled if it differs from the registered screen.
+- Preserve the factory’s registered USD 60.3 million reference ceiling and CapMrktEstUSD / CapMrktCurUSD definitions exactly. The latest handoff describes the $60.3 million threshold as the reference used for the market-cap size label, with CapMrktCurUSD as the preregistered robustness check; do not turn it into an arbitrary top-N or market-cap eligibility cutoff. Reconfirm this against the latest authoritative plan at execution time. If the plan itself conflicts, record the issue and resolve it in an outcome-blind preregistration addendum. Keep the expanded all-rank arm separately labeled if it differs from the registered screen.
 
 ### 5.2 Operational expanding-rank acquisition queue
 
