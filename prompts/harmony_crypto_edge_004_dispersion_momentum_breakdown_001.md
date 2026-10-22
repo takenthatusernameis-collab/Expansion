@@ -1,9 +1,10 @@
 # HARMONY CRYPTO-EDGE-004 — Market Dispersion and Momentum Breakdown
-## Iteratively refined, free-data, point-in-time validation prompt
+## Iteratively Improved Research-Agent Prompt v2.0 (Free Data, Point-in-Time Universe, Fail-Closed Validation)
 
 **Experiment ID:** HARMONY-CRYPTO-EDGE-004-DISPERSION-001  
 **Research hypothesis:** CRYPTO-EDGE-004 — extreme cross-sectional dispersion weakens the subsequent cross-sectional cryptocurrency momentum spread  
-**Execution repository:** takenthatusernameis-collab/Expansion  
+**Execution repository:** takenthatusernameis-collab/Market-dispersion-and-momentum-breakdown
+**Reference repository:** takenthatusernameis-collab/Expansion (read-only reference for prior protocols; do not modify it)  
 **Scope:** reproducible historical research and backtesting only; no live trading, order placement, exchange-account access, or deployment  
 **Data-cost boundary:** no paid services, subscriptions, trials, paid API tiers, paid compute, or purchases  
 **Principle:** falsify the hypothesis fairly; do not optimize it into a result
@@ -47,7 +48,7 @@ Before implementing or running any strategy calculation:
 2. Read this repository’s README, data-coverage and regime-coverage controls, relevant experiment protocols/prompts, and any candidate-specific data or cached artifacts.
 3. Record the commit SHAs, file paths, versions, exact thesis, registered estimand, data window, and current state of any related candidate.
 4. Identify every ambiguity in the original entry. Never silently choose whichever interpretation improves the result.
-5. Keep implementation, tests, data gates, and results in Expansion. Do not edit the hypothesis factory, the separate Market-dispersion-and-momentum-breakdown repository, Contraction, or unrelated repositories.
+5. Keep this prompt's implementation, tests, data gates, experiment manifests, and results in Market-dispersion-and-momentum-breakdown. Treat Expansion as read-only reference material only; do not edit it as part of this task. Do not edit the hypothesis factory, Contraction, or unrelated repositories.
 6. Do not mutate unrelated strategy rules, infrastructure, workflows, schedules, permissions, or secrets. If a new workflow is genuinely required, document why existing execution machinery is inadequate, keep the change narrowly scoped, and do not weaken repository protections.
 
 The current factory record describes a free-data replication whose market-cap screen is not identical to its published reference screen. Preserve the original registered specification as the primary arm. Treat the user-requested continuously expanding market-cap-ranked universe as a distinct secondary arm unless the authoritative plan already defines it as primary. Never silently replace one with the other.
@@ -296,9 +297,21 @@ No live-trading recommendation is implied.
 - Cache, checkpoint, hash, and verify the descending market-cap universe incrementally; resume idempotently after interruption.
 - Continue safe processing after isolated source errors, but disclose missing inputs and block confirmatory inference when the data gate remains incomplete.
 - Do not repeat a completed cohort or silently overwrite artifacts. Use stable cohort IDs and content hashes.
-- Do not start live systems, place orders, or change unrelated workflows. Stay within Expansion.
+- Do not start live systems or place orders. Stay within Market-dispersion-and-momentum-breakdown. Do not change unrelated workflows, schedules, permissions, secrets, or deployment configuration. If a workflow change is required, first document the gap and make only the minimum isolated change needed for a reproducible research run.
 - Preserve failures, null findings, deviations, and rejected explanations.
 - If a stronger source requires payment, do not buy it. Use another genuinely free source if adequate or stop with a precise blocker.
 - Do not claim success before the artifacts, tests, hashes, and gates have been verified.
 
 **First execution objective:** establish the authoritative specification; preregister the exact primary/secondary universe and statistic; and complete the free-data/data-integrity gate. Compute forward momentum-spread outcomes only after the protocol is persisted and the required gates pass.
+
+## 13. Iterative improvement loop for the research agent
+
+Before acting, perform three explicit prompt-review passes and record a short change log in the experiment manifest:
+
+1. **Completeness pass:** identify missing definitions, data fields, chronology, portfolio accounting, deliverables, and acceptance criteria. Resolve only from authoritative source records or an outcome-blind preregistration addendum.
+2. **Adversarial pass:** try to falsify the proposed test design by looking for survivorship, look-ahead, universe drift, cost omissions, source licensing issues, multiple testing, small effective sample size, and hidden workflow side effects.
+3. **Execution-safety pass:** verify repository scope, free-data access, checkpoint/resume behavior, secret handling, output reproducibility, and that no result-dependent decisions occur before the protocol is frozen.
+
+After each research run, improve the *prompt's clarity and execution controls* using observed process failures, but never retroactively alter the frozen hypothesis, primary statistic, sample split, cost assumptions, or decision thresholds for that same run. Any scientific specification change requires a separately versioned, timestamped, outcome-blind preregistration amendment and a new evaluation identifier. Keep prior prompt versions and experiment artifacts in the destination repository's history; do not erase negative results. If an essential gate fails, stop at that gate, persist the evidence, and report the smallest next step that could resolve it without payment or unauthorized scope expansion.
+
+**Completion discipline:** report the commit SHA and exact prompt path, the data-gate status, tests actually run, and which later phases were or were not executed. A committed prompt is not evidence that the hypothesis was tested.
