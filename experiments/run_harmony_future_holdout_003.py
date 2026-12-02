@@ -1,7 +1,7 @@
-import csv,hashlib,io,json,math,statistics,zipfile
+import csv,hashlib,io,json,math,socket,statistics,sys,time,zipfile
 from datetime import date,datetime,timezone,timedelta
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError,URLError
 from urllib.parse import urlencode
 from urllib.request import Request,urlopen
 
@@ -21,14 +21,41 @@ class MissingPublicDataError(RuntimeError):
         super().__init__(f"HTTP {status_code}: public historical file is unavailable: {url}")
 
 def fetch(url):
-    req=Request(url,headers={"User-Agent":"Harmony/FUTURE-HOLDOUT-003"})
-    try:
-        with urlopen(req,timeout=120) as r:
-            return r.read()
-    except HTTPError as exc:
-        if exc.code == 404:
-            raise MissingPublicDataError(url, exc.code) from exc
-        raise
+    """Retry transient public-data failures; preserve 404 as a hard data gate."""
+    max_attempts = 5
+    retryable_statuses = {408, 425, 429, 500, 502, 503, 504}
+    for attempt in range(1, max_attempts + 1):
+        req=Request(url,headers={"User-Agent":"Harmony/FUTURE-HOLDOUT-003"})
+        try:
+            with urlopen(req,timeout=120) as response:
+                return response.read()
+        except HTTPError as exc:
+            if exc.code == 404:
+                raise MissingPublicDataError(url, exc.code) from exc
+            if exc.code not in retryable_statuses or attempt == max_attempts:
+                raise
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            try:
+                delay = min(60, max(1, int(retry_after))) if retry_after else 3 * (2 ** (attempt - 1))
+            except ValueError:
+                delay = 3 * (2 ** (attempt - 1))
+            delay = min(60, delay)
+            print(
+                f"Transient HTTP {exc.code} fetching {url}; retry {attempt}/{max_attempts - 1} in {delay}s.",
+                file=sys.stderr,
+                flush=True,
+            )
+        except (URLError, TimeoutError, socket.timeout, ConnectionError) as exc:
+            if attempt == max_attempts:
+                raise
+            delay = min(60, 3 * (2 ** (attempt - 1)))
+            print(
+                f"Transient network error fetching {url}: {exc}; retry {attempt}/{max_attempts - 1} in {delay}s.",
+                file=sys.stderr,
+                flush=True,
+            )
+        time.sleep(delay)
+    raise RuntimeError(f"unreachable retry state while fetching {url}")
 def sha(b):return hashlib.sha256(b).hexdigest()
 def expected_checksum(url):
     try: raw=fetch(url+".CHECKSUM").decode("utf-8","replace").strip().split()
