@@ -142,6 +142,25 @@ except MissingPublicDataError as exc:
     (OUT/"gate-status.json").write_text(json.dumps(status,sort_keys=True,indent=2)+"\n")
     print(json.dumps(status,sort_keys=True))
     raise SystemExit(0)
+except HTTPError as exc:
+    if exc.code not in {408,425,429,500,502,503,504}:
+        raise
+    status={
+        "protocol":"HARMONY-HOLDOUT-PROTOCOL-003",
+        "status":"UPSTREAM_UNAVAILABLE",
+        "as_of":END.isoformat(),
+        "reason":"REQUIRED_PUBLIC_FUNDING_DATA_PROVIDER_UNAVAILABLE_AFTER_RETRIES",
+        "http_status":exc.code,
+        "failed_source_url":exc.url,
+        "retry_attempts_exhausted":5,
+        "observations":0,
+        "minimum_required":MIN_OBS,
+        "experiment_executed":False,
+        "holdout_claimed":False,
+    }
+    (OUT/"gate-status.json").write_text(json.dumps(status,sort_keys=True,indent=2)+"\\n")
+    print(json.dumps(status,sort_keys=True))
+    raise SystemExit(0)
 
 price_common=sorted(set.intersection(*(set(price[s]) for s in SYMBOLS)));price_common=[d for d in price_common if START<=d<=END]
 complete_common=[d for d in price_common if all(funding[s] and any(datetime.fromtimestamp(int(r["fundingTime"])/1000,timezone.utc).date()==d for r in funding[s]) for s in SYMBOLS)]
