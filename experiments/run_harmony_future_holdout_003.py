@@ -104,7 +104,7 @@ except MissingPublicDataError as exc:
         "protocol":"HARMONY-HOLDOUT-PROTOCOL-003",
         "status":"DATA_UNAVAILABLE",
         "as_of":END.isoformat(),
-        "reason":"REQUIRED_PUBLIC_HISTORICAL_ARCHIVE_NOT_PUBLISHED",
+        "reason":"REQUIRED_PUBLIC_DATA_SOURCE_RETURNED_404",
         "http_status":exc.status_code,
         "missing_source_url":exc.url,
         "observations":0,
