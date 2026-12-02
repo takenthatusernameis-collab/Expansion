@@ -117,9 +117,31 @@ def csvrows(p):
         return list(csv.reader(io.StringIO(z.read(names[0]).decode())))
 
 price_files=[];funding_files=[];funding={}
-for s in SYMBOLS:
-    funding[s],fm=funding_gateway(s);funding_files.append(fm)
-    for dd in days():price_files.append(daily_price(s,dd))
+try:
+    for s in SYMBOLS:
+        funding[s],fm=funding_gateway(s);funding_files.append(fm)
+        for dd in days():price_files.append(daily_price(s,dd))
+except HTTPError as exc:
+    if exc.code not in {408,425,429,500,502,503,504}:
+        raise
+    gate={
+        "protocol":"HARMONY-ELAPSED-HISTORY-005",
+        "status":"UPSTREAM_UNAVAILABLE",
+        "dataset_id":"HARMONY-USDM-DAILY-FUNDING-2026-09-ELAPSED",
+        "start":START.isoformat(),
+        "end":END.isoformat(),
+        "symbols":SYMBOLS,
+        "price_files_materialized":len(price_files),
+        "funding_files_materialized":len(funding_files),
+        "failed_source_url":exc.url,
+        "http_status":exc.code,
+        "retry_attempts_exhausted":5,
+        "candidate_execution_authorized":False,
+        "oos_claim_authorized":False,
+    }
+    (OUT/"status.json").write_text(json.dumps(gate,sort_keys=True,indent=2)+"\n")
+    print(json.dumps(gate,sort_keys=True,indent=2))
+    raise SystemExit(0)
 
 panel=[]
 for dd in days():
