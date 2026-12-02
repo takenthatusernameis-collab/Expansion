@@ -14,15 +14,27 @@ CAND=["funding_carry_mean_1d_weekly_v1","funding_carry_mean_3d_weekly_v1","fundi
 CANDIDATE_SCOPE_DIGEST=hashlib.sha256(json.dumps(CAND,separators=(",",":"),ensure_ascii=True).encode()).hexdigest()
 FRONTIER="53adf24b8cdd4d055b9adfb4153ce6d26b8ee520074591943eecf373d4ea25c7"
 
+class MissingPublicDataError(RuntimeError):
+    def __init__(self, url: str, status_code: int) -> None:
+        self.url = url
+        self.status_code = status_code
+        super().__init__(f"HTTP {status_code}: public historical file is unavailable: {url}")
+
 def fetch(url):
     req=Request(url,headers={"User-Agent":"Harmony/FUTURE-HOLDOUT-003"})
-    with urlopen(req,timeout=120) as r:return r.read()
+    try:
+        with urlopen(req,timeout=120) as r:
+            return r.read()
+    except HTTPError as exc:
+        if exc.code == 404:
+            raise MissingPublicDataError(url, exc.code) from exc
+        raise
 def sha(b):return hashlib.sha256(b).hexdigest()
 def expected_checksum(url):
     try: raw=fetch(url+".CHECKSUM").decode("utf-8","replace").strip().split()
-    except HTTPError as exc:
-        if exc.code==404:return None
-        raise
+    except MissingPublicDataError:
+        # Binance Vision does not publish checksum sidecars for every archive.
+        return None
     if not raw:raise ValueError("EMPTY_CHECKSUM:"+url)
     token=raw[0].lower()
     if len(token)!=64:raise ValueError("INVALID_CHECKSUM:"+url)
@@ -80,12 +92,29 @@ if END<START:
     (OUT/"gate-status.json").write_text(json.dumps(status,sort_keys=True,indent=2)+"\n");print(json.dumps(status));raise SystemExit(0)
 
 price={s:{} for s in SYMBOLS};funding={s:{} for s in SYMBOLS};price_files=[];funding_files=[]
-for s in SYMBOLS:
-    funding[s],fm=funding_gateway(s,END);funding_files.append(fm)
-    for dd in days(START,END):
-        pf=daily_price(s,dd);price_files.append(pf)
-        for r in csvrows(Path(pf["path"])):
-            if r and r[0].isdigit():price[s][datetime.fromtimestamp(int(r[0])/1000,timezone.utc).date()]=float(r[4])
+try:
+    for s in SYMBOLS:
+        funding[s],fm=funding_gateway(s,END);funding_files.append(fm)
+        for dd in days(START,END):
+            pf=daily_price(s,dd);price_files.append(pf)
+            for r in csvrows(Path(pf["path"])):
+                if r and r[0].isdigit():price[s][datetime.fromtimestamp(int(r[0])/1000,timezone.utc).date()]=float(r[4])
+except MissingPublicDataError as exc:
+    status={
+        "protocol":"HARMONY-HOLDOUT-PROTOCOL-003",
+        "status":"DATA_UNAVAILABLE",
+        "as_of":END.isoformat(),
+        "reason":"REQUIRED_PUBLIC_HISTORICAL_ARCHIVE_NOT_PUBLISHED",
+        "http_status":exc.status_code,
+        "missing_source_url":exc.url,
+        "observations":0,
+        "minimum_required":MIN_OBS,
+        "experiment_executed":False,
+        "holdout_claimed":False,
+    }
+    (OUT/"gate-status.json").write_text(json.dumps(status,sort_keys=True,indent=2)+"\n")
+    print(json.dumps(status,sort_keys=True))
+    raise SystemExit(0)
 
 price_common=sorted(set.intersection(*(set(price[s]) for s in SYMBOLS)));price_common=[d for d in price_common if START<=d<=END]
 complete_common=[d for d in price_common if all(funding[s] and any(datetime.fromtimestamp(int(r["fundingTime"])/1000,timezone.utc).date()==d for r in funding[s]) for s in SYMBOLS)]
